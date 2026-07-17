@@ -1,26 +1,272 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-deep: #08080e;
+  --bg-surface: #101018;
+  --bg-card: #16161f;
+  --text-primary: #f0efe6;
+  --text-muted: #9895a0;
+  --accent-gold: #c9a84c;
+  --accent-cyan: #06b6d4;
+  --accent-magenta: #d946ef;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --border-dim: rgba(255, 255, 255, 0.06);
+  --border-mid: rgba(255, 255, 255, 0.1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: #08080e;
+  --color-foreground: #f0efe6;
+  --color-accent: #c9a84c;
+  --color-accent-dim: #8a7534;
+  --color-surface: #101018;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-muted: #9895a0;
+  --color-cyan: #06b6d4;
+  --color-magenta: #d946ef;
+  --color-emerald: #10b981;
+  --color-amber: #f59e0b;
+  --font-serif: "Georgia", "Times New Roman", serif;
+  --font-mono: "Cascadia Code", "Fira Code", "Consolas", monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  overflow-x: hidden;
+}
+
+/* === 3D Perspective Utility === */
+.perspective-1000 { perspective: 1000px; }
+.perspective-2000 { perspective: 2000px; }
+.tilt-card {
+  transition: transform 0.3s ease;
+  transform-style: preserve-3d;
+}
+.tilt-card:hover {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(10px);
+}
+
+/* === Animated Background Grid === */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: gridShift 30s linear infinite;
+}
+
+@keyframes gridShift {
+  0% { background-position: 0 0; }
+  100% { background-position: 50px 50px; }
+}
+
+/* === Ambient Glow Orbs === */
+.glow-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbFloat 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+.glow-orb:nth-child(1) {
+  width: 500px; height: 500px;
+  background: rgba(6, 182, 212, 0.07);
+  top: -15%; left: -10%;
+  animation-delay: 0s;
+}
+
+.glow-orb:nth-child(2) {
+  width: 450px; height: 450px;
+  background: rgba(217, 70, 239, 0.06);
+  bottom: -10%; right: -10%;
+  animation-delay: -5s;
+}
+
+.glow-orb:nth-child(3) {
+  width: 400px; height: 400px;
+  background: rgba(16, 185, 129, 0.05);
+  top: 40%; left: 60%;
+  animation-delay: -10s;
+}
+
+.glow-orb:nth-child(4) {
+  width: 350px; height: 350px;
+  background: rgba(201, 168, 76, 0.05);
+  top: 60%; left: 10%;
+  animation-delay: -7s;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+  33% { transform: translate(50px, -40px) scale(1.2); opacity: 0.8; }
+  66% { transform: translate(-30px, 30px) scale(0.9); opacity: 0.6; }
+}
+
+/* === Scrollbar === */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+/* === Animations === */
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes neonPulse {
+  0%, 100% { box-shadow: 0 0 5px rgba(6, 182, 212, 0.1), 0 0 10px rgba(6, 182, 212, 0.05); }
+  50% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.2), 0 0 40px rgba(6, 182, 212, 0.1); }
+}
+
+@keyframes neonPulseGold {
+  0%, 100% { box-shadow: 0 0 5px rgba(201, 168, 76, 0.1); }
+  50% { box-shadow: 0 0 20px rgba(201, 168, 76, 0.2); }
+}
+
+@keyframes borderGlow {
+  0%, 100% { border-color: rgba(6, 182, 212, 0.15); }
+  33% { border-color: rgba(217, 70, 239, 0.15); }
+  66% { border-color: rgba(16, 185, 129, 0.15); }
+}
+
+@keyframes rainbow {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-scroll { animation: scroll 40s linear infinite; }
+.animate-fade-in-up { animation: fadeInUp 0.7s ease forwards; }
+.animate-fade-in-scale { animation: fadeInScale 0.5s ease forwards; }
+.animate-shimmer { background-size: 200% 100%; animation: shimmer 3s infinite; }
+.animate-neon-pulse { animation: neonPulse 2s ease-in-out infinite; }
+.animate-neon-pulse-gold { animation: neonPulseGold 2s ease-in-out infinite; }
+.animate-border-glow { animation: borderGlow 4s ease-in-out infinite; }
+.animate-float { animation: floatY 4s ease-in-out infinite; }
+.animate-spin-slow { animation: spinSlow 30s linear infinite; }
+.animate-gradient { background-size: 200% 200%; animation: gradientShift 4s ease infinite; }
+.animate-rainbow { animation: rainbow 10s linear infinite; }
+
+.stagger-1 { animation-delay: 0.1s; opacity: 0; }
+.stagger-2 { animation-delay: 0.2s; opacity: 0; }
+.stagger-3 { animation-delay: 0.3s; opacity: 0; }
+.stagger-4 { animation-delay: 0.4s; opacity: 0; }
+.stagger-5 { animation-delay: 0.5s; opacity: 0; }
+.stagger-6 { animation-delay: 0.6s; opacity: 0; }
+.stagger-7 { animation-delay: 0.7s; opacity: 0; }
+
+/* === 3D Card Hover Effects === */
+.hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  transform-style: preserve-3d;
+}
+.hover-lift:hover {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 20px rgba(6, 182, 212, 0.05);
+  border-color: rgba(6, 182, 212, 0.2);
+}
+
+/* === Input focus glow === */
+.input-glow {
+  transition: all 0.3s ease;
+}
+.input-glow:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 1px var(--accent-cyan), 0 0 20px rgba(6, 182, 212, 0.1);
+  outline: none;
+}
+
+/* === Gradient Text === */
+.text-gradient {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta), var(--accent-gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(135deg, var(--accent-cyan), #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* === Glass Card === */
+.glass-card {
+  background: rgba(16, 16, 24, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.glass-card:hover {
+  background: rgba(16, 16, 24, 0.85);
+  border-color: rgba(6, 182, 212, 0.15);
+}
+
+/* === Section Divider === */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.15), rgba(217, 70, 239, 0.15), transparent);
+}
+
+/* === Pulse Ring === */
+.pulse-ring {
+  position: relative;
+}
+.pulse-ring::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(var(--accent-cyan), var(--accent-magenta), var(--accent-gold), var(--accent-cyan));
+  z-index: -1;
+  animation: spinSlow 4s linear infinite;
+  opacity: 0.4;
 }

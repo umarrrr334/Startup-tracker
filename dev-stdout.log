@@ -1,0 +1,14 @@
+▲ Next.js 16.2.10 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.121:3000
+- Environments: .env.local
+✓ Ready in 1028ms
+
+ POST /api/evaluate 200 in 2.6s (next.js: 832ms, application-code: 1745ms)
+ POST /api/evaluate 500 in 1937ms (next.js: 9ms, application-code: 1928ms)
+○ Compiling / ...
+ GET / 200 in 9.9s (next.js: 8.9s, application-code: 994ms)
+ GET /api/trending 200 in 202ms (next.js: 85ms, application-code: 117ms)
+  Reload env: .env.local
+ GET / 200 in 194ms (next.js: 128ms, application-code: 66ms)
+[?25h

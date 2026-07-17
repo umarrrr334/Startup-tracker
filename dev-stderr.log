@@ -1,0 +1,10 @@
+Evaluation error: Error [UpstashError]: Forbidden: /upsert-data is not allowed
+    at async runEvaluation (src\lib\evaluate.ts:67:5)
+    at async POST (src\app\api\evaluate\route.ts:39:24)
+  65 |       metadata: { source: s.source, title: s.title, url: s.url },
+  66 |     }));
+> 67 |     await vector.upsert(vectors);
+     |     ^
+  68 |   }
+  69 |
+  70 |   let retrievedChunks: string[] = [];

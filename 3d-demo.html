@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Dynamic Universe - CSE Major Project</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  overflow: hidden;
+  background: #0a0a0f;
+  font-family: 'Space Grotesk', sans-serif;
+  color: white;
+  cursor: grab;
+}
+body:active { cursor: grabbing; }
+
+canvas { display: block; }
+
+/* HUD Overlay */
+#hud {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 100;
+  pointer-events: none;
+}
+#hud > * { pointer-events: auto; }
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #f0e6d0, #c9a84c, #f0e6d0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 40px rgba(201, 168, 76, 0.15);
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  font-weight: 300;
+}
+
+/* Stats */
+#stats {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 100;
+  display: flex;
+  gap: 16px;
+  pointer-events: none;
+}
+.stat-card {
+  background: rgba(10,10,15,0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 10px 16px;
+  border-radius: 8px;
+  pointer-events: auto;
+}
+.stat-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.3);
+}
+.stat-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #f0e6d0;
+  margin-top: 2px;
+}
+
+/* Controls Panel */
+#controls {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+#controls > * { pointer-events: auto; }
+
+.control-group {
+  background: rgba(10,10,15,0.75);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.7);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+}
+.btn:hover {
+  background: rgba(201, 168, 76, 0.15);
+  border-color: rgba(201, 168, 76, 0.3);
+  color: #f0e6d0;
+}
+.btn.active {
+  background: rgba(201, 168, 76, 0.2);
+  border-color: #c9a84c;
+  color: #f0e6d0;
+}
+
+/* Color picker */
+.color-options {
+  display: flex;
+  gap: 6px;
+}
+.color-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.color-dot:hover { transform: scale(1.2); }
+.color-dot.active { border-color: white; }
+
+/* Mode indicator */
+#mode-indicator {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 100;
+  background: rgba(10,10,15,0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 10px 16px;
+  text-align: right;
+}
+#mode-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.3);
+}
+#mode-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f0e6d0;
+  margin-top: 2px;
+}
+
+/* Range sliders */
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 80px;
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c9a84c;
+  cursor: pointer;
+}
+
+.range-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+  min-width: 36px;
+  text-align: right;
+}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="title">DILIGENCE 3D ENGINE</div>
+  <div class="subtitle">CSE Major Project — Real-time Particle Simulation</div>
+</div>
+
+<!-- Mode Indicator -->
+<div id="mode-indicator">
+  <div id="mode-label">Visual Mode</div>
+  <div id="mode-name">Cosmos</div>
+</div>
+
+<!-- Stats -->
+<div id="stats">
+  <div class="stat-card">
+    <div class="stat-label">Particles</div>
+    <div class="stat-value" id="particle-count">6,000</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">FPS</div>
+    <div class="stat-value" id="fps-count">60</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Objects</div>
+    <div class="stat-value" id="obj-count">5</div>
+  </div>
+</div>
+
+<!-- Controls -->
+<div id="controls">
+  <div class="control-group">
+    <button class="btn active" data-mode="cosmos">Cosmos</button>
+    <button class="btn" data-mode="galaxy">Galaxy</button>
+    <button class="btn" data-mode="tunnel">Tunnel</button>
+    <button class="btn" data-mode="storm">Storm</button>
+    <button class="btn" data-mode="grid">Grid</button>
+  </div>
+  <div class="control-group">
+    <span style="font-size:11px;color:rgba(255,255,255,0.4);">Theme</span>
+    <div class="color-options">
+      <div class="color-dot active" data-color="#c9a84c" style="background:#c9a84c;"></div>
+      <div class="color-dot" data-color="#3b82f6" style="background:#3b82f6;"></div>
+      <div class="color-dot" data-color="#ec4899" style="background:#ec4899;"></div>
+      <div class="color-dot" data-color="#10b981" style="background:#10b981;"></div>
+      <div class="color-dot" data-color="#f97316" style="background:#f97316;"></div>
+      <div class="color-dot" data-color="#8b5cf6" style="background:#8b5cf6;"></div>
+    </div>
+  </div>
+  <div class="control-group">
+    <span style="font-size:11px;color:rgba(255,255,255,0.4);">Speed</span>
+    <input type="range" id="speed-control" min="0" max="200" value="100">
+    <span class="range-label" id="speed-label">1.0x</span>
+    <button class="btn" id="pause-btn">⏸</button>
+    <button class="btn" id="explode-btn">💥 Explode</button>
+    <button class="btn" id="reset-btn">↺ Reset</button>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+// --- Setup ---
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 6, 20);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+document.body.prepend(renderer.domElement);
+
+// --- Post Processing ---
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.3, 0.2, 0.1
+);
+composer.addPass(bloomPass);
+
+// --- Controls ---
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.8;
+controls.minDistance = 5;
+controls.maxDistance = 50;
+
+// --- State ---
+const state = {
+  speed: 1,
+  paused: false,
+  mode: 'cosmos',
+  accentColor: '#c9a84c',
+  time: 0,
+  particles: null,
+  mainObject: null,
+  orbiters: [],
+  rings: [],
+  extraObjects: []
+};
+
+// --- Helper: Get color ---
+function hexToColor(hex) {
+  return new THREE.Color(hex);
+}
+
+function hexToVec3(hex) {
+  const c = new THREE.Color(hex);
+  return [c.r, c.g, c.b];
+}
+
+// --- Create Particle System ---
+function createParticles(count = 6000) {
+  if (state.particles) {
+    scene.remove(state.particles);
+    state.particles.geometry.dispose();
+    state.particles.material.dispose();
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  const velocities = new Float32Array(count * 3);
+
+  const accent = hexToVec3(state.accentColor);
+
+  for (let i = 0; i < count; i++) {
+    const radius = Math.pow(Math.random(), 0.5) * 35;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+
+    positions[i*3] = radius * Math.sin(phi) * Math.cos(theta);
+    positions[i*3+1] = radius * Math.cos(phi);
+    positions[i*3+2] = radius * Math.sin(phi) * Math.sin(theta);
+
+    const mix = Math.random();
+    const c = new THREE.Color(state.accentColor);
+    c.lerp(new THREE.Color(0x8888ff), mix * 0.6);
+    colors[i*3] = c.r;
+    colors[i*3+1] = c.g;
+    colors[i*3+2] = c.b;
+
+    sizes[i] = 0.02 + Math.random() * 0.08;
+    velocities[i*3] = (Math.random() - 0.5) * 0.01;
+    velocities[i*3+1] = (Math.random() - 0.5) * 0.01;
+    velocities[i*3+2] = (Math.random() - 0.5) * 0.01;
+  }
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+  geometry.setAttribute('velocity', new THREE.BufferAttribute(velocities, 3));
+
+  const material = new THREE.PointsMaterial({
+    size: 0.12,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
+
+  state.particles = new THREE.Points(geometry, material);
+  scene.add(state.particles);
+  document.getElementById('particle-count').textContent = count.toLocaleString();
+}
+
+// --- Create Main Object ---
+function createMainObject() {
+  if (state.mainObject) {
+    scene.remove(state.mainObject);
+    state.mainObject.geometry.dispose();
+    state.mainObject.material.dispose();
+  }
+
+  const geo = new THREE.TorusKnotGeometry(2, 0.7, 180, 24);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: state.accentColor,
+    metalness: 0.3,
+    roughness: 0.2,
+    emissive: state.accentColor,
+    emissiveIntensity: 0.15,
+    transparent: true,
+    opacity: 0.95,
+    wireframe: false,
+    clearcoat: 0.3,
+    clearcoatRoughness: 0.2,
+  });
+
+  state.mainObject = new THREE.Mesh(geo, mat);
+  state.mainObject.position.y = 0.5;
+  scene.add(state.mainObject);
+
+  // Wireframe overlay
+  const wireMat = new THREE.MeshPhysicalMaterial({
+    color: state.accentColor,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.08,
+    emissive: state.accentColor,
+    emissiveIntensity: 0.02,
+  });
+  const wireMesh = new THREE.Mesh(geo.clone(), wireMat);
+  wireMesh.position.y = 0.5;
+  wireMesh.scale.set(1.05, 1.05, 1.05);
+  scene.add(wireMesh);
+  state.extraObjects.push(wireMesh);
+}
+
+// --- Create Orbiting Objects ---
+function createOrbiters() {
+  state.orbiters.forEach(o => scene.remove(o.mesh));
+  state.orbiters = [];
+
+  const count = 8;
+  for (let i = 0; i < count; i++) {
+    const size = 0.15 + Math.random() * 0.2;
+    const geo = new THREE.SphereGeometry(size, 16, 16);
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: state.accentColor,
+      emissive: state.accentColor,
+      emissiveIntensity: 0.3,
+      metalness: 0.8,
+      roughness: 0.1,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+
+    const radius = 3.2 + Math.random() * 1.8;
+    const speed = 0.3 + Math.random() * 0.4;
+    const offset = Math.random() * Math.PI * 2;
+    const tilt = (Math.random() - 0.5) * 1.2;
+
+    mesh.position.set(radius, 0, 0);
+    scene.add(mesh);
+
+    // Orbit ring
+    const ringGeo = new THREE.RingGeometry(radius - 0.02, radius + 0.02, 64);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: state.accentColor,
+      transparent: true,
+      opacity: 0.05,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI / 2;
+    scene.add(ring);
+    state.rings.push(ring);
+
+    state.orbiters.push({ mesh, radius, speed, offset, tilt, ring });
+  }
+}
+
+// --- Mode Animations ---
+let modeTime = 0;
+
+function applyModeEffects() {
+  if (!state.particles) return;
+  const pos = state.particles.geometry.attributes.position.array;
+  const count = pos.length / 3;
+
+  switch (state.mode) {
+    case 'cosmos':
+      for (let i = 0; i < count; i++) {
+        const idx = i * 3;
+        const radius = Math.pow(i / count, 0.3) * 35;
+        const theta = i * 0.01 + modeTime * 0.02;
+        const phi = Math.acos(2 * (i / count) - 1);
+        pos[idx] = radius * Math.sin(phi) * Math.cos(theta);
+        pos[idx+1] = radius * Math.cos(phi) + Math.sin(modeTime * 0.3 + i * 0.001) * 2;
+        pos[idx+2] = radius * Math.sin(phi) * Math.sin(theta);
+      }
+      break;
+    case 'galaxy':
+      for (let i = 0; i < count; i++) {
+        const idx = i * 3;
+        const t = i / count;
+        const radius = Math.pow(t, 0.4) * 30;
+        const angle = t * 15 + modeTime * (0.2 + t * 0.3);
+        const height = Math.sin(t * 20 + modeTime) * (1 - t) * 3;
+        pos[idx] = Math.cos(angle) * radius + Math.sin(modeTime * 0.5 + i * 0.01) * 0.5;
+        pos[idx+1] = height * (1 - t * 0.5);
+        pos[idx+2] = Math.sin(angle) * radius + Math.cos(modeTime * 0.5 + i * 0.01) * 0.5;
+      }
+      break;
+    case 'tunnel':
+      for (let i = 0; i < count; i++) {
+        const idx = i * 3;
+        const t = i / count;
+        const radius = 2 + Math.sin(t * 20 + modeTime) * 1.5;
+        const angle = t * 30 + modeTime * 0.5;
+        const z = (t - 0.5) * 40 + Math.sin(modeTime + i * 0.005) * 2;
+        pos[idx] = Math.cos(angle) * radius;
+        pos[idx+1] = Math.sin(angle) * radius;
+        pos[idx+2] = z;
+      }
+      break;
+    case 'storm':
+      for (let i = 0; i < count; i++) {
+        const idx = i * 3;
+        const t = i / count;
+        const radius = Math.pow(t, 0.3) * 25;
+        const angle = t * 8 + modeTime * (0.5 + t);
+        const turbulence = Math.sin(t * 50 + modeTime * 3) * 2 * (1 - t);
+        pos[idx] = Math.cos(angle) * radius + turbulence;
+        pos[idx+1] = Math.sin(t * 15 + modeTime * 2) * (1 + t * 2) * 2;
+        pos[idx+2] = Math.sin(angle) * radius + Math.cos(t * 30 + modeTime * 2) * 2;
+      }
+      break;
+    case 'grid':
+      for (let i = 0; i < count; i++) {
+        const idx = i * 3;
+        const t = i / count;
+        const gridSize = 20;
+        const x = ((i % 50) / 50 - 0.5) * gridSize;
+        const z = (Math.floor(i / 50) / (count / 50) - 0.5) * gridSize;
+        const wave = Math.sin(x * 0.3 + modeTime) * Math.cos(z * 0.3 + modeTime * 0.7) * 3;
+        pos[idx] = x + Math.sin(modeTime * 0.2 + i * 0.01) * 0.3;
+        pos[idx+1] = wave + Math.sin(modeTime * 0.5 + i * 0.02) * 0.5;
+        pos[idx+2] = z + Math.cos(modeTime * 0.2 + i * 0.01) * 0.3;
+      }
+      break;
+  }
+
+  state.particles.geometry.attributes.position.needsUpdate = true;
+}
+
+// --- Update accent color ---
+function updateAccentColor(color) {
+  state.accentColor = color;
+
+  // Update particles
+  if (state.particles) {
+    const colors = state.particles.geometry.attributes.color.array;
+    const count = colors.length / 3;
+    for (let i = 0; i < count; i++) {
+      const mix = Math.random();
+      const c = new THREE.Color(color);
+      c.lerp(new THREE.Color(0x8888ff), mix * 0.6);
+      colors[i*3] = c.r;
+      colors[i*3+1] = c.g;
+      colors[i*3+2] = c.b;
+    }
+    state.particles.geometry.attributes.color.needsUpdate = true;
+  }
+
+  // Update main object
+  if (state.mainObject) {
+    state.mainObject.material.color.set(color);
+    state.mainObject.material.emissive.set(color);
+  }
+
+  // Update orbiters
+  state.orbiters.forEach(o => {
+    o.mesh.material.color.set(color);
+    o.mesh.material.emissive.set(color);
+  });
+
+  // Update bloom tint
+  bloomPass.threshold = 0.1;
+}
+
+// --- Explosion Effect ---
+function triggerExplosion() {
+  if (!state.particles) return;
+  const pos = state.particles.geometry.attributes.position.array;
+  const count = pos.length / 3;
+  for (let i = 0; i < count; i++) {
+    const idx = i * 3;
+    const mag = Math.sqrt(pos[idx]*pos[idx] + pos[idx+1]*pos[idx+1] + pos[idx+2]*pos[idx+2]) || 1;
+    pos[idx] += (pos[idx] / mag) * (3 + Math.random() * 5);
+    pos[idx+1] += (pos[idx+1] / mag) * (3 + Math.random() * 5);
+    pos[idx+2] += (pos[idx+2] / mag) * (3 + Math.random() * 5);
+  }
+  state.particles.geometry.attributes.position.needsUpdate = true;
+  bloomPass.strength = 1.0;
+  setTimeout(() => { bloomPass.strength = 0.3; }, 500);
+}
+
+// --- Reset View ---
+function resetView() {
+  camera.position.set(0, 6, 20);
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+
+// --- Initialize ---
+createParticles(8000);
+createMainObject();
+createOrbiters();
+
+// Stars background
+const starGeo = new THREE.BufferGeometry();
+const starCount = 3000;
+const starPos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount * 3; i++) {
+  starPos[i] = (Math.random() - 0.5) * 200;
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const starMat = new THREE.PointsMaterial({
+  color: 0xffffff,
+  size: 0.05,
+  transparent: true,
+  opacity: 0.6,
+  sizeAttenuation: true,
+});
+const stars = new THREE.Points(starGeo, starMat);
+scene.add(stars);
+
+// Ambient light
+const ambient = new THREE.AmbientLight(0x222244, 0.5);
+scene.add(ambient);
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+dirLight.position.set(5, 10, 5);
+scene.add(dirLight);
+
+const pointLight = new THREE.PointLight(state.accentColor, 2, 20);
+pointLight.position.set(0, 0, 0);
+scene.add(pointLight);
+
+// --- Animation Loop ---
+let lastTime = performance.now();
+let frameCount = 0;
+let fpsUpdateTime = 0;
+
+function animate(time) {
+  const delta = (time - lastTime) / 1000;
+  lastTime = time;
+
+  // FPS
+  frameCount++;
+  if (time - fpsUpdateTime > 1000) {
+    document.getElementById('fps-count').textContent = frameCount;
+    frameCount = 0;
+    fpsUpdateTime = time;
+  }
+
+  if (!state.paused) {
+    state.time += delta * state.speed;
+    modeTime += delta * state.speed;
+
+    // Rotate main object
+    if (state.mainObject) {
+      state.mainObject.rotation.x += delta * 0.3 * state.speed;
+      state.mainObject.rotation.y += delta * 0.5 * state.speed;
+      state.mainObject.rotation.z += delta * 0.1 * state.speed;
+    }
+
+    // Rotate wireframes
+    state.extraObjects.forEach((obj, i) => {
+      obj.rotation.x += delta * (0.3 + i * 0.05) * state.speed;
+      obj.rotation.y += delta * (0.5 + i * 0.05) * state.speed;
+    });
+
+    // Animate orbiters
+    state.orbiters.forEach((orb, i) => {
+      const angle = orb.offset + modeTime * orb.speed * state.speed;
+      orb.mesh.position.x = Math.cos(angle) * orb.radius;
+      orb.mesh.position.z = Math.sin(angle) * orb.radius;
+      orb.mesh.position.y = Math.sin(modeTime * 0.5 + i) * 1.5;
+      orb.mesh.rotation.x += delta * 2 * state.speed;
+      orb.mesh.rotation.y += delta * 3 * state.speed;
+    });
+
+    // Pulse rings
+    state.rings.forEach((ring, i) => {
+      const scale = 1 + Math.sin(modeTime * (0.5 + i * 0.1)) * 0.02;
+      ring.scale.set(scale, scale, scale);
+      ring.material.opacity = 0.03 + Math.sin(modeTime + i) * 0.02;
+    });
+
+    // Apply mode effects
+    applyModeEffects();
+
+    // Animate light
+    pointLight.color.set(state.accentColor);
+    pointLight.intensity = 1.5 + Math.sin(modeTime * 0.5) * 0.5;
+  }
+
+  controls.update();
+
+  // Render with bloom
+  composer.render();
+
+  requestAnimationFrame(animate);
+}
+
+// --- UI Controls ---
+// Mode buttons
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    document.getElementById('mode-name').textContent =
+      btn.dataset.mode.charAt(0).toUpperCase() + btn.dataset.mode.slice(1);
+    modeTime = 0;
+    controls.autoRotate = state.mode !== 'grid';
+  });
+});
+
+// Color picker
+document.querySelectorAll('.color-dot').forEach(dot => {
+  dot.addEventListener('click', () => {
+    document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+    dot.classList.add('active');
+    updateAccentColor(dot.dataset.color);
+  });
+});
+
+// Speed control
+document.getElementById('speed-control').addEventListener('input', (e) => {
+  state.speed = e.target.value / 100;
+  document.getElementById('speed-label').textContent = state.speed.toFixed(1) + 'x';
+});
+
+// Pause
+document.getElementById('pause-btn').addEventListener('click', (e) => {
+  state.paused = !state.paused;
+  e.target.textContent = state.paused ? '▶' : '⏸';
+});
+
+// Explode
+document.getElementById('explode-btn').addEventListener('click', triggerExplosion);
+
+// Reset
+document.getElementById('reset-btn').addEventListener('click', resetView);
+
+// --- Resize ---
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.key === ' ') { e.preventDefault(); document.getElementById('pause-btn').click(); }
+  if (e.key === 'r' || e.key === 'R') resetView();
+  if (e.key === 'e' || e.key === 'E') triggerExplosion();
+});
+
+// --- Start ---
+animate();
+
+console.log('%c🚀 Diligence 3D Engine v2.0', 'font-size:24px;color:#c9a84c;');
+console.log('%cCSE Major Project — All systems operational', 'font-size:14px;color:#888;');
+</script>
+</body>
+</html>
